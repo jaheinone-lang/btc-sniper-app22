@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Crypto Sniper Mobile Settings</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#171a21;--panel2:#1e2330;--text:#eef2f7;--muted:#aab3c2;
+  --buy:#1f9d55;--sell:#d64545;--watch:#d4a017;--hold:#5d6677;--border:#2a3140;
+  --blue:#4ea1ff;--violet:#9b7bff;--sl:#ff8a8a;--tp:#7ef0a5;--entry:#ffd166;
+  --skip:#b33a3a;--ok:#d4a017;--aplus:#17b26a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 24px}
+h1{margin:0;font-size:22px}
+.top{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.96);backdrop-filter:blur(10px);padding:10px 0 12px;border-bottom:1px solid #1b2130}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.icon-btn{width:46px;height:46px;border-radius:14px;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px}
+.topbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+button,select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px 12px;font-size:16px}
+button{font-weight:700}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);margin-top:12px}
+.mini{font-size:12px;color:var(--muted);margin-bottom:8px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;border-radius:14px;font-weight:800;font-size:18px;padding:10px}
+.buy{background:var(--buy)} .sell{background:var(--sell)} .watch{background:var(--watch);color:#111} .hold{background:var(--hold)}
+.aplust{background:var(--aplus)} .oktrade{background:var(--ok);color:#111} .skiptrade{background:var(--skip)}
+.bigprice{font-size:32px;font-weight:800;line-height:1}
+.sub{font-size:13px;color:var(--muted);margin-top:6px}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trade-box{background:var(--panel2);border-radius:14px;padding:12px}
+.trade-box .k{font-size:12px;color:var(--muted)}
+.trade-box .v{font-size:19px;font-weight:800;margin-top:6px}
+#chartWrap{width:100%;height:280px;background:#12161d;border-radius:14px;overflow:hidden;position:relative}
+#chartCanvas{width:100%;height:100%;display:block}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tabbtn.active{outline:2px solid #3b82f6}
+.hidden{display:none}
+ul{margin:8px 0 0 18px;padding:0}
+li{margin:6px 0;color:#d7dceb}
+.small{font-size:12px;color:var(--muted)}
+.backtest-table{width:100%;border-collapse:collapse}
+.backtest-table th,.backtest-table td{padding:8px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}
+.ok{color:#7ef0a5}.bad{color:#ff8a8a}
+.summary-scroll{display:flex;gap:10px;overflow:auto;padding-bottom:4px}
+.summary-item{min-width:150px;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:10px}
+.summary-item .name{font-size:11px;color:var(--muted);margin-bottom:6px}
+.summary-item .signal{font-weight:800}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-block;padding:4px 8px;border-radius:999px;background:var(--panel2);font-size:11px}
+.market-tabs{display:flex;gap:10px;overflow:auto;margin-top:6px}
+.market-tab{padding:10px 14px;border-radius:999px;background:transparent;border:1px solid transparent;color:var(--muted);font-weight:700}
+.market-tab.active{background:#17304d;color:#fff;border-color:#24476f}
+.asset-list{margin-top:10px}
+.asset-row{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid #203246}
+.asset-row.active{background:rgba(36,71,111,.18);border-radius:12px}
+.asset-logo{width:38px;height:38px;border-radius:12px;overflow:hidden;background:#0b1320;display:flex;align-items:center;justify-content:center}
+.asset-logo img{width:100%;height:100%;object-fit:cover}
+.asset-logo-fallback{font-size:13px;font-weight:800}
+.asset-name{font-size:18px;font-weight:700}
+.asset-mid{display:flex;flex-direction:column;gap:6px}
+.bias{font-size:15px;color:#d5dbea}
+.bias-bar{height:8px;width:146px;background:#243245;border-radius:999px;overflow:hidden}
+.bias-fill{height:100%;background:linear-gradient(90deg,#00d26a var(--buy,50%), #ff5b5b var(--buy,50%))}
+.asset-right{text-align:right}
+.asset-price{font-size:18px;font-weight:700}
+.asset-change{font-size:15px;font-weight:700}
+.pos{color:#00d26a}.neg{color:#ff6b6b}
+.note-box{background:#122033;border:1px solid #24476f;border-radius:14px;padding:12px;margin-top:12px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:40}
+.overlay.show{display:block}
+.sheet{position:fixed;right:12px;top:68px;width:min(92vw,360px);background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:14px;z-index:50;display:none;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.sheet.show{display:block}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #263145}
+.setting-row:last-child{border-bottom:none}
+.switch{position:relative;width:54px;height:32px;display:inline-block}
+.switch input{display:none}
+.slider{position:absolute;cursor:pointer;inset:0;background:#334155;border-radius:999px;transition:.2s}
+.slider:before{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;background:white;border-radius:50%;transition:.2s}
+input:checked + .slider{background:#2563eb}
+input:checked + .slider:before{transform:translateX(22px)}
+.setting-label{font-size:15px;font-weight:700}
+.setting-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.icon-group{display:flex;gap:8px;position:relative}
+.menu-wrap{position:relative}
+.menu-panel{position:absolute;right:0;top:52px;width:220px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:none;z-index:80}
+.menu-panel.show{display:block}
+.menu-panel button{display:block;width:100%;text-align:left;margin:4px 0;border-radius:12px}
+.modal-sheet{position:fixed;left:10px;right:10px;top:76px;max-height:78vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:14px;display:none;z-index:90;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-sheet.show{display:block}
+.modal-close{float:right;width:auto;padding:8px 12px;font-size:14px}
+.learn-grid{display:flex;flex-direction:column;gap:10px}
+.learn-item{background:var(--panel2);border-radius:14px;padding:12px}
+.learn-title{font-size:18px;font-weight:800;margin-bottom:6px}
+.learn-line{font-size:14px;line-height:1.55;color:#d7dceb}
+.learn-example{margin-top:8px;padding:10px;border-radius:12px;background:#12161d;border:1px solid var(--border);font-size:13px;color:#c9d2df}
+.learn-visual{margin-top:8px;height:120px;border-radius:12px;background:#12161d;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.learn-caption{margin-top:8px;font-size:12px;color:var(--muted)}
+
+.icon-btn.active{outline:2px solid #3b82f6}
+.portfolio-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.port-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--panel2);border-radius:14px;padding:10px;margin-top:8px}
+.port-row .name{font-weight:800}
+.port-row .meta{font-size:12px;color:var(--muted)}
+.port-btn{padding:10px 12px;font-size:14px;border-radius:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px}
+@media (max-width:560px){
+  .form-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crypto Sniper">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="settingsSheet">
+  <div class="mini">Asetukset</div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Ilmoitukset käytössä</div>
+      <div class="setting-sub">Pyytää selaimen ilmoitusluvan ja käyttää tallennettua asetusta.</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="masterNotify"><span class="slider"></span></label>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Osta / Myy -hälytys</div>
+      <div class="setting-sub">Ilmoitus kynttilän sulkeuduttua, jos perussignaali on Osta tai Myy.</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="signalNotify"><span class="slider"></span></label>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">A+ / OK Trade -hälytys</div>
+      <div class="setting-sub">Ilmoitus kynttilän sulkeuduttua, jos SNIPER-luokka on A+ tai OK.</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="sniperNotify"><span class="slider"></span></label>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Entry-aluehälytys</div>
+      <div class="setting-sub">Ilmoitus kun hinta koskee entry-aluetta.</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="entryNotify"><span class="slider"></span></label>
+  </div>
+</div>
+
+
+<div class="modal-sheet" id="dashboardModal">
+  <button class="modal-close" id="closeDashboardModal">Sulje</button>
+  <div class="mini">Dashboard</div>
+  <div class="dashboard-grid">
+    <div class="trade-box"><div class="k">A+ setupit</div><div class="v" id="dashAplus">-</div></div>
+    <div class="trade-box"><div class="k">OK setupit</div><div class="v" id="dashOk">-</div></div>
+    <div class="trade-box"><div class="k">SKIP</div><div class="v" id="dashSkip">-</div></div>
+    <div class="trade-box"><div class="k">Paras RR</div><div class="v" id="dashBestRR">-</div></div>
+  </div>
+  <div class="mini" style="margin-top:14px">Parhaat treidit nyt</div>
+  <div class="best-list" id="bestTrades"></div>
+</div>
+
+<div class="modal-sheet" id="portfolioModal">
+  <button class="modal-close" id="closePortfolioModal">Sulje</button>
+  <div class="mini">Oma salkku</div>
+  <div class="portfolio-grid">
+    <div class="trade-box"><div class="k">Salkun arvo</div><div class="v" id="portfolioValue">-</div></div>
+    <div class="trade-box"><div class="k">Päivän muutos</div><div class="v" id="portfolioDayChange">-</div></div>
+    <div class="trade-box"><div class="k">Suurin voittaja</div><div class="v" id="portfolioWinner">-</div></div>
+    <div class="trade-box"><div class="k">Suurin häviäjä</div><div class="v" id="portfolioLoser">-</div></div>
+  </div>
+  <div class="form-grid" style="margin-top:10px">
+    <select id="holdingCoin"></select>
+    <input id="holdingAmount" type="number" step="any" placeholder="Määrä" />
+    <input id="holdingPrice" type="number" step="any" placeholder="Ostohinta €" />
+    <button id="addHoldingBtn">Lisää</button>
+  </div>
+  <div id="holdingsList"></div>
+</div>
+
+
+<div class="modal-sheet" id="learnModal">
+  <button class="modal-close" id="closeLearnModal">Sulje</button>
+  <div class="mini">Oppikirjasto</div>
+  <div class="learn-grid">
+    <div class="learn-item">
+      <div class="learn-title">Support = tuki = lattia</div>
+      <div class="learn-line">Hinta tulee alas ja pomppaa siitä ylös. Tämä on usein paikka, jossa ostajat aktivoituvat.</div>
+      <div class="learn-example">Esimerkki: BTC käy useasti samalla alatasolla ja pomppaa siitä ylös. Se taso toimii tukena.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="20" y1="90" x2="300" y2="90" stroke="#4ea1ff" stroke-width="3" stroke-dasharray="6 6"/>
+          <polyline points="30,40 60,70 95,92 125,60 160,90 195,55 230,90 265,50 295,75" fill="none" stroke="#7ef0a5" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Sininen katkoviiva = support. Vihreä liike pomppii sen päältä.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Resistance = vastus = katto</div>
+      <div class="learn-line">Hinta nousee tasolle, jossa myyjiä tulee paljon vastaan. Nousu pysähtyy ja hinta voi kääntyä alas.</div>
+      <div class="learn-example">Esimerkki: hinta käy monta kertaa 64 000 € tasolla mutta ei pääse siitä läpi.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="20" y1="30" x2="300" y2="30" stroke="#9b7bff" stroke-width="3" stroke-dasharray="6 6"/>
+          <polyline points="30,95 65,50 95,28 125,55 160,30 195,58 230,30 260,68 295,95" fill="none" stroke="#ff8a8a" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Violetti katkoviiva = resistance. Punainen liike kääntyy siitä alas.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Breakout = läpimurto</div>
+      <div class="learn-line">Hinta menee tukitason tai vastustason läpi. Oikea breakout sulkeutuu tason yli/ali ja saa usein volyymia mukaan.</div>
+      <div class="learn-example">Jos vastus on 64 000 € ja kynttilä sulkeutuu sen yläpuolelle, kyseessä voi olla breakout.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="20" y1="55" x2="300" y2="55" stroke="#9b7bff" stroke-width="3" stroke-dasharray="6 6"/>
+          <polyline points="30,95 65,75 95,55 130,65 165,50 200,42 235,25 270,15 295,10" fill="none" stroke="#7ef0a5" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Hinta rikkoo katon ja jatkaa ylös.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Fake breakout = feikki läpimurto</div>
+      <div class="learn-line">Hinta käy tason yli, mutta palaa nopeasti takaisin. Tämä on yleinen ansa.</div>
+      <div class="learn-example">Näyttää ensin ostosignaalilta, mutta seuraava kynttilä vetää hinnan takaisin vastuksen alle.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="20" y1="50" x2="300" y2="50" stroke="#9b7bff" stroke-width="3" stroke-dasharray="6 6"/>
+          <polyline points="30,95 65,72 95,50 130,40 165,35 200,48 235,62 270,78 295,92" fill="none" stroke="#ff8a8a" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Yli → takaisin alle. Tämä on ostajien ansa.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Retest = uudelleentesti</div>
+      <div class="learn-line">Breakoutin jälkeen hinta palaa rikotulle tasolle ja testaa sen. Jos taso pitää, liike voi jatkua.</div>
+      <div class="learn-example">Vanha resistance muuttuu supportiksi. Tämä on usein hyvä entry-paikka.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="20" y1="55" x2="300" y2="55" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 6"/>
+          <polyline points="30,95 65,70 95,55 130,35 165,20 200,55 235,40 270,25 295,12" fill="none" stroke="#7ef0a5" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Breakout → paluu tasolle → jatko ylös.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Hammer</div>
+      <div class="learn-line">Pieni runko ja pitkä alaosa. Myyjät painoivat hinnan alas, mutta ostajat nostivat takaisin.</div>
+      <div class="learn-example">Hammer tukitasolla voi olla noususignaali.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="160" y1="15" x2="160" y2="105" stroke="#7ef0a5" stroke-width="3"/>
+          <rect x="145" y="25" width="30" height="20" fill="#7ef0a5"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Pieni runko ylhäällä, pitkä häntä alhaalla.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Shooting star</div>
+      <div class="learn-line">Pieni runko ja pitkä ylävarjo. Ostajat yrittivät nostaa, mutta myyjät painoivat alas.</div>
+      <div class="learn-example">Shooting star vastustasolla voi olla laskusignaali.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="160" y1="15" x2="160" y2="105" stroke="#ff8a8a" stroke-width="3"/>
+          <rect x="145" y="75" width="30" height="20" fill="#ff8a8a"/>
+        </svg>
+      </div>
+      <div class="learn-caption">Pieni runko alhaalla, pitkä varjo ylhäällä.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Entry, Stop Loss ja Take Profit</div>
+      <div class="learn-line">Entry = mistä ostat. Stop loss = missä poistut tappiolla. Take profit = missä otat voiton.</div>
+      <div class="learn-example">Entry 62 000 €, stop loss 61 400 €, take profit 63 200 €.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <line x1="25" y1="35" x2="295" y2="35" stroke="#7ef0a5" stroke-width="3" stroke-dasharray="6 6"/>
+          <line x1="25" y1="60" x2="295" y2="60" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 6"/>
+          <line x1="25" y1="90" x2="295" y2="90" stroke="#ff8a8a" stroke-width="3" stroke-dasharray="6 6"/>
+          <text x="230" y="30" fill="#7ef0a5" font-size="12">TP</text>
+          <text x="220" y="56" fill="#ffd166" font-size="12">ENTRY</text>
+          <text x="225" y="86" fill="#ff8a8a" font-size="12">SL</text>
+        </svg>
+      </div>
+      <div class="learn-caption">Vihreä = TP, keltainen = entry, punainen = SL.</div>
+    </div>
+
+    <div class="learn-item">
+      <div class="learn-title">Risk / Reward</div>
+      <div class="learn-line">Kertoo, onko treidi järkevä. Hyvässä treidissä mahdollinen voitto on riskiä suurempi.</div>
+      <div class="learn-example">Riski 500 € ja voitto 1 500 € = RR 3.0.</div>
+      <div class="learn-visual">
+        <svg viewBox="0 0 320 120" width="100%" height="100%">
+          <rect x="60" y="58" width="70" height="30" fill="#ff8a8a"/>
+          <rect x="150" y="28" width="120" height="60" fill="#7ef0a5"/>
+          <text x="78" y="78" fill="#111" font-size="12">Riski</text>
+          <text x="185" y="64" fill="#111" font-size="12">Voitto</text>
+        </svg>
+      </div>
+      <div class="learn-caption">Voittoalueen pitäisi olla riskialuetta suurempi.</div>
+    </div>
+  </div>
+</div>
+
+<div class="top">
+  <div class="wrap" style="padding-bottom:0">
+    <div class="header-row">
+      <h1>Crypto Sniper Mobile €</h1>
+      <div class="icon-group">
+        <div class="menu-wrap">
+          <button class="icon-btn" id="menuBtn" aria-label="Valikko">☰</button>
+          <div class="menu-panel" id="menuPanel">
+            <button id="menuDashboard">📊 Dashboard</button>
+            <button id="menuPortfolio">💼 Oma salkku</button>
+            <button id="menuLearn">📚 Oppi</button>
+            <button id="menuSettings">⚙️ Asetukset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar">
+      <select id="tfSelect"><option value="60">1h</option><option value="240">4h</option></select>
+      <button id="refreshBtn">Päivitä nyt</button>
+      <button id="homeBtn">Koti</button>
+    </div>
+    <div class="small" id="statusText" style="margin-top:8px">Valmis</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="mini">Yhteenveto</div>
+    <div class="summary-scroll" id="summaryGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="mini">Aamuanalyysi</div>
+    <div class="grid2">
+      <div class="trade-box"><div class="k">Eilinen</div><div class="v" id="morningYesterday">-</div></div>
+      <div class="trade-box"><div class="k">Päivän ennuste</div><div class="v" id="morningForecast">-</div></div>
+      <div class="trade-box"><div class="k">Tuki tänään</div><div class="v" id="morningSupport">-</div></div>
+      <div class="trade-box"><div class="k">Vastus tänään</div><div class="v" id="morningResistance">-</div></div>
+    </div>
+    <div class="small" style="margin-top:10px;line-height:1.5" id="morningText">
+      Aamuanalyysi päivittyy, kun data on haettu.
+    </div>
+  </div>
+
+  <div class="card" id="coinSection">
+    <div class="mini">Nopea päätös</div>
+    <div class="hero">
+      <div><div class="mini">SNIPER</div><div id="sniperBox" class="pill hold">SKIP</div></div>
+      <div><div class="mini">Ehdotus</div><div id="suggestionBox" class="pill hold">Pidä</div></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="mini">Markkinahinta (€)</div>
+      <div class="bigprice" id="lastPrice">-</div>
+      <div class="sub"><span id="lastChange">-</span> · <span id="confidenceBox">Heikko</span></div>
+    </div>
+    <div class="note-box">
+      <div class="mini">Hälytykset</div>
+      <div class="small">Saat hälytykset päälle oikean yläkulman rataskuvakkeesta.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="mini">Treidialue (€)</div>
+    <div class="trade-grid">
+      <div class="trade-box"><div class="k">Parempi entry</div><div class="v" id="entryVal">-</div></div>
+      <div class="trade-box"><div class="k">Risk/Reward</div><div class="v" id="rrVal">-</div></div>
+      <div class="trade-box"><div class="k">Stop loss</div><div class="v" id="slVal">-</div></div>
+      <div class="trade-box"><div class="k">Take profit</div><div class="v" id="tpVal">-</div></div>
+    </div>
+    <div class="small" style="margin-top:8px" id="tradeNote">Treiditasot ilmestyvät kun löytyy setup.</div>
+  </div>
+
+  <div class="card">
+    <div class="mini" id="chartTitle">BTC/EUR · 1h</div>
+    <div id="chartWrap"><canvas id="chartCanvas"></canvas></div>
+    <div class="legend">
+      <span class="tag">Sininen support</span>
+      <span class="tag">Violetti resistance</span>
+      <span class="tag">Keltainen entry</span>
+      <span class="tag">Punainen SL</span>
+      <span class="tag">Vihreä TP</span>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <button class="tabbtn active" data-tab="analysis">Analyysi</button>
+    <button class="tabbtn" data-tab="reasons">Syyt</button>
+    <button class="tabbtn" data-tab="backtest">Backtest</button>
+  </div>
+
+  <div id="analysisTab" class="card">
+    <div class="mini">Analyysi</div>
+    <div id="explanation" style="line-height:1.6">Paina Päivitä nyt.</div>
+    <div class="small" style="margin-top:10px">Päivitetty: <span id="updatedAt">-</span></div>
+  </div>
+
+  <div id="reasonsTab" class="card hidden">
+    <div class="mini">Signaalin syyt</div>
+    <ul id="reasons"></ul>
+    <div class="mini" style="margin-top:12px">SNIPER-syyt</div>
+    <ul id="sniperReasons"></ul>
+  </div>
+
+  <div id="backtestTab" class="card hidden">
+    <div class="mini">Backtest</div>
+    <div class="trade-grid" style="margin-bottom:10px">
+      <div class="trade-box"><div class="k">Signaaleja</div><div class="v" id="btCount">-</div></div>
+      <div class="trade-box"><div class="k">Osumatarkkuus</div><div class="v" id="btAccuracy">-</div></div>
+      <div class="trade-box"><div class="k">Oikein</div><div class="v" id="btWins">-</div></div>
+      <div class="trade-box"><div class="k">Keskituotto</div><div class="v" id="btAvg">-</div></div>
+    </div>
+    <table class="backtest-table">
+      <thead><tr><th>Aika</th><th>Signaali</th><th>Tulos</th></tr></thead>
+      <tbody id="backtestRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const ASSETS = [
+  {id:'BTCEUR', label:'BTC', pair:'XBTEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/btc.png'},
+  {id:'XRPEUR', label:'XRP', pair:'XRPEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/xrp.png'},
+  {id:'ETHEUR', label:'ETH', pair:'ETHEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/eth.png'},
+  {id:'XLMEUR', label:'XLM', pair:'XLMEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/xlm.png'},
+  {id:'AAVEEUR', label:'AAVE', pair:'AAVEEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/aave.png'},
+  {id:'ADAEUR', label:'ADA', pair:'ADAEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/ada.png'},
+  {id:'LINKEUR', label:'LINK', pair:'LINKEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/link.png'},
+  {id:'LTCEUR', label:'LTC', pair:'LTCEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/ltc.png'},
+  {id:'UNIEUR', label:'UNI', pair:'UNIEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/uni.png'},
+  {id:'USDCEUR', label:'USDC', pair:'USDCEUR', logo:'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/usdc.png'}
+];
+const ASSET_MAP = Object.fromEntries(ASSETS.map(a => [a.id, a]));
+const INTERVALS={'60':'1h','240':'4h'};
+let currentCandles=[],currentOverlay=null,lastAlertKey=localStorage.getItem('lastAlertKey')||'',lastCandleTimes={}, selectedAsset='BTCEUR', currentMarketTab='popular';
+let holdings = JSON.parse(localStorage.getItem('holdings') || '[]');
+let lastEntryAlertKey = localStorage.getItem('lastEntryAlertKey') || '';
+let settings = JSON.parse(localStorage.getItem('alertSettings') || '{"master":false,"signal":true,"sniper":true,"entry":true,"time":true}');
+
+function saveSettings(){ localStorage.setItem('alertSettings', JSON.stringify(settings)); syncSettingsUI(); }
+function syncSettingsUI(){
+  document.getElementById('masterNotify').checked = settings.master;
+  document.getElementById('signalNotify').checked = settings.signal;
+  document.getElementById('sniperNotify').checked = settings.sniper;
+  document.getElementById('entryNotify').checked = settings.entry;
+  const timeToggle = document.getElementById('timeNotify');
+  if(timeToggle) timeToggle.checked = settings.time !== false;
+}
+function fmtNum(n,d=2){if(n===undefined||n===null||Number.isNaN(+n))return '-';return new Intl.NumberFormat('fi-FI',{maximumFractionDigits:d}).format(+n)}
+function money(n,d=2){return n===undefined||n===null||Number.isNaN(+n)?'-':fmtNum(n,d)+' €'}
+function setStatus(t){document.getElementById('statusText').textContent=t}
+async function ensureNotificationPermission(enable){
+  if(!enable) return true;
+  if(!('Notification' in window)) { alert('Selainilmoitukset eivät ole käytettävissä tässä selaimessa.'); return false; }
+  if(Notification.permission === 'granted') return true;
+  const permission = await Notification.requestPermission();
+  return permission === 'granted';
+}
+
+function saveHoldings(){ localStorage.setItem('holdings', JSON.stringify(holdings)); renderHoldings(); renderPortfolioStats(); }
+function getLatestPrice(symbol){ const r = latestResults.find(x => x.symbol === symbol); return r ? r.last.close : null; }
+function getPrevPrice(symbol){ const r = latestResults.find(x => x.symbol === symbol); return r ? r.prevClose : null; }
+function populateHoldingSelect(){
+  const holdSel = document.getElementById('holdingCoin');
+  if(!holdSel) return;
+  holdSel.innerHTML = '';
+  ASSETS.forEach(a=>{
+    const opt = document.createElement('option');
+    opt.value = a.id;
+    opt.textContent = a.label + ' / EUR';
+    holdSel.appendChild(opt);
+  });
+}
+function renderPortfolioStats(){
+  const valueEl = document.getElementById('portfolioValue');
+  const dayEl = document.getElementById('portfolioDayChange');
+  const winEl = document.getElementById('portfolioWinner');
+  const loseEl = document.getElementById('portfolioLoser');
+  if(!valueEl) return;
+  if(!holdings.length){
+    valueEl.textContent='-'; dayEl.textContent='-'; winEl.textContent='-'; loseEl.textContent='-';
+    valueEl.className='v'; dayEl.className='v'; winEl.className='v'; loseEl.className='v';
+    return;
+  }
+  let totalValue = 0, totalDay = 0;
+  let winner = null, loser = null;
+  holdings.forEach(h=>{
+    const cur = getLatestPrice(h.symbol);
+    const prev = getPrevPrice(h.symbol);
+    if(cur !== null) totalValue += cur * h.amount;
+    if(cur !== null && prev !== null) totalDay += (cur - prev) * h.amount;
+    const pnl = cur !== null ? (cur - h.buyPrice) * h.amount : null;
+    if(pnl !== null){
+      if(winner === null || pnl > winner.pnl) winner = {symbol:h.symbol, pnl};
+      if(loser === null || pnl < loser.pnl) loser = {symbol:h.symbol, pnl};
+    }
+  });
+  valueEl.textContent = money(totalValue,2);
+  dayEl.textContent = (totalDay>=0?'+':'') + fmtNum(totalDay,2) + ' €';
+  dayEl.className = 'v ' + (totalDay>=0 ? 'ok' : 'bad');
+  winEl.textContent = winner ? `${ASSET_MAP[winner.symbol].label} ${(winner.pnl>=0?'+':'') + fmtNum(winner.pnl,2)} €` : '-';
+  loseEl.textContent = loser ? `${ASSET_MAP[loser.symbol].label} ${(loser.pnl>=0?'+':'') + fmtNum(loser.pnl,2)} €` : '-';
+}
+function renderHoldings(){
+  const box = document.getElementById('holdingsList');
+  if(!box) return;
+  box.innerHTML = '';
+  if(!holdings.length){
+    box.innerHTML = '<div class="small" style="margin-top:8px">Ei lisättyjä ostoja vielä.</div>';
+    return;
+  }
+  holdings.forEach((h, idx)=>{
+    const cur = getLatestPrice(h.symbol);
+    const prev = getPrevPrice(h.symbol);
+    const value = cur !== null ? cur * h.amount : null;
+    const pnl = cur !== null ? (cur - h.buyPrice) * h.amount : null;
+    const day = (cur !== null && prev !== null) ? (cur - prev) * h.amount : null;
+    const row = document.createElement('div');
+    row.className = 'port-row';
+    row.innerHTML = `
+      <div>
+        <div class="name">${ASSET_MAP[h.symbol].label}</div>
+        <div class="meta">${fmtNum(h.amount,6)} kpl · osto ${money(h.buyPrice,2)} · päivä ${day!==null ? ((day>=0?'+':'') + fmtNum(day,2) + ' €') : '-'}</div>
+      </div>
+      <div>
+        <div style="font-weight:800">${value!==null ? money(value,2) : '-'}</div>
+        <div class="${pnl!==null && pnl>=0 ? 'ok' : 'bad'}">${pnl!==null ? (pnl>=0?'+':'') + fmtNum(pnl,2) + ' €' : '-'}</div>
+      </div>
+      <button class="port-btn" data-remove="${idx}">Poista</button>
+    `;
+    row.querySelector('button').onclick = ()=>{ holdings.splice(idx,1); saveHoldings(); };
+    box.appendChild(row);
+  });
+}
+
+
+let lastTimeAlertKey = localStorage.getItem('lastTimeAlertKey') || '';
+
+function getHelsinkiParts(){
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Helsinki',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const map = {};
+  parts.forEach(p => { if(p.type !== 'literal') map[p.type] = p.value; });
+  return map;
+}
+
+async function maybeTimeAlerts(){
+  if(!settings.master || settings.time === false) return;
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const t = getHelsinkiParts();
+  const dateKey = `${t.year}-${t.month}-${t.day}`;
+  const hm = `${t.hour}:${t.minute}`;
+  const schedule = {
+    '09:00': 'Aamun analyysi alkaa. Katso tasot ja tee suunnitelma.',
+    '14:00': 'Eurooppa + USA alkaa aktivoitua. Hyvä aika seurata setuppeja.',
+    '15:30': 'Paras treidiaika alkaa nyt. USA-avauksen liike käynnistyy.',
+    '18:30': 'Lopetusmuistutus: suojaa voitot ja vältä ylitreidaamista.'
+  };
+  const msg = schedule[hm];
+  if(!msg) return;
+  const key = `${dateKey}-${hm}`;
+  if(key === lastTimeAlertKey) return;
+  lastTimeAlertKey = key;
+  localStorage.setItem('lastTimeAlertKey', key);
+  new Notification(`Crypto Sniper: ${hm}`, { body: msg });
+}
+
+async function fetchCandles(symbol,interval){
+  const pair=ASSET_MAP[symbol].pair;
+  const url=`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=${interval}`;
+  const res=await fetch(url); const json=await res.json();
+  const raw=Object.values(json.result).find(v=>Array.isArray(v));
+  return raw.map(r=>({time:Number(r[0]),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4]),volume:Number(r[6])}));
+}
+function isHammer(c){const body=Math.abs(c.close-c.open),range=c.high-c.low||1,lower=Math.min(c.open,c.close)-c.low,upper=c.high-Math.max(c.open,c.close);return lower>body*2&&upper<body*0.8&&body/range<0.45}
+function isShootingStar(c){const body=Math.abs(c.close-c.open),range=c.high-c.low||1,lower=Math.min(c.open,c.close)-c.low,upper=c.high-Math.max(c.open,c.close);return upper>body*2&&lower<body*0.8&&body/range<0.45}
+function bullishEngulfing(p,c){return p.close<p.open&&c.close>c.open&&c.open<=p.close&&c.close>=p.open}
+function bearishEngulfing(p,c){return p.close>p.open&&c.close<c.open&&c.open>=p.close&&c.close<=p.open}
+function calcLevels(candles,lookback=30){const s=candles.slice(-lookback);return {resistance:Math.max(...s.map(c=>c.high)),support:Math.min(...s.map(c=>c.low))}}
+function nearLevel(price,level,t=0.006){return Math.abs(price-level)/level<=t}
+function avgVolume(candles,lookback=20){const s=candles.slice(-lookback);return s.reduce((a,c)=>a+c.volume,0)/Math.max(s.length,1)}
+function calcTrendState(candles){
+  const recent=candles.slice(-10);
+  const upTrend=recent[recent.length-1].high>recent[0].high&&recent[recent.length-1].low>recent[0].low;
+  const downTrend=recent[recent.length-1].high<recent[0].high&&recent[recent.length-1].low<recent[0].low;
+  return {upTrend,downTrend,rangeMarket:!upTrend&&!downTrend};
+}
+function calcATR(candles){
+  const part=candles.slice(-14); if(part.length<2) return 0;
+  return part.reduce((a,c,i,arr)=>{if(i===0)return a+(c.high-c.low); const p=arr[i-1].close; const tr=Math.max(c.high-c.low,Math.abs(c.high-p),Math.abs(c.low-p)); return a+tr;},0)/part.length;
+}
+function calcTradePlan(candles,suggestion){
+  const cur=candles[candles.length-1], atr=calcATR(candles), support=Math.min(...candles.slice(-12).map(c=>c.low)), resistance=Math.max(...candles.slice(-12).map(c=>c.high));
+  const bodyMid=(cur.open+cur.close)/2, bodyLow=Math.min(cur.open,cur.close), bodyHigh=Math.max(cur.open,cur.close);
+  if(suggestion==='Osta'){
+    const entryLow=Math.min(bodyMid,bodyHigh), entryHigh=bodyHigh, stop=Math.min(cur.low,support)-atr*0.25, tp=Math.max(resistance, bodyMid+(bodyMid-stop)*1.8), rr=(tp-bodyMid)/Math.max(bodyMid-stop,0.000001);
+    return {entryLow,entryHigh,entryPrice:bodyMid,stop,tp,rr,note:'SNIPER-entry odottaa pientä palautusta kynttilän rungon puoliväliin.'};
+  }
+  if(suggestion==='Myy'){
+    const entryLow=bodyLow, entryHigh=Math.max(bodyMid,bodyLow), stop=Math.max(cur.high,resistance)+atr*0.25, tp=Math.min(support, bodyMid-(stop-bodyMid)*1.8), rr=(bodyMid-tp)/Math.max(stop-bodyMid,0.000001);
+    return {entryLow,entryHigh,entryPrice:bodyMid,stop,tp,rr,note:'SNIPER-entry odottaa pientä palautusta kynttilän rungon puoliväliin.'};
+  }
+  return {entryLow:null,entryHigh:null,entryPrice:null,stop:null,tp:null,rr:null,note:'Ei aktiivista treidisuunnitelmaa juuri nyt.'};
+}
+function analyzeCandles(candles){
+  const cur=candles[candles.length-1], prev=candles[candles.length-2], levels=calcLevels(candles,30), avgVol=avgVolume(candles.slice(0,-1),20), trendState=calcTrendState(candles);
+  const reasons=[]; let buyScore=0,sellScore=0;
+  if(trendState.upTrend){buyScore+=1; reasons.push('Lyhyt trendi näyttää ylöspäin.')}
+  if(trendState.downTrend){sellScore+=1; reasons.push('Lyhyt trendi näyttää alaspäin.')}
+  if(trendState.rangeMarket) reasons.push('Markkina on nyt enemmän rangessa kuin trendissä.');
+  if(isHammer(cur)){buyScore+=2; reasons.push('Hammer-kynttilä havaittu.')}
+  if(isShootingStar(cur)){sellScore+=2; reasons.push('Shooting star -kynttilä havaittu.')}
+  if(bullishEngulfing(prev,cur)){buyScore+=2; reasons.push('Bullish engulfing havaittu.')}
+  if(bearishEngulfing(prev,cur)){sellScore+=2; reasons.push('Bearish engulfing havaittu.')}
+  if(nearLevel(cur.close,levels.support)){buyScore+=1; reasons.push('Hinta on lähellä tukitasoa.')}
+  if(nearLevel(cur.close,levels.resistance)){sellScore+=1; reasons.push('Hinta on lähellä vastustasoa.')}
+  const goodVol=cur.volume>avgVol*1.15;
+  if(goodVol){if(cur.close>cur.open){buyScore+=1; reasons.push('Volyymi tukee nousevaa liikettä.')} else {sellScore+=1; reasons.push('Volyymi tukee laskevaa liikettä.')}} else reasons.push('Volyymi ei ole erityisen vahva.');
+  const recentRes=Math.max(...candles.slice(-15,-1).map(c=>c.high)), recentSup=Math.min(...candles.slice(-15,-1).map(c=>c.low));
+  const breakoutUp=cur.close>recentRes&&goodVol, breakoutDown=cur.close<recentSup&&goodVol;
+  if(breakoutUp){buyScore+=2; reasons.push('Breakout ylöspäin vahvalla volyymilla.')}
+  else if(cur.close>recentRes){reasons.push('Breakout-yritys näkyy, mutta volyymi ei vahvista sitä.')}
+  if(breakoutDown){sellScore+=2; reasons.push('Breakout alaspäin vahvalla volyymilla.')}
+  else if(cur.close<recentSup){reasons.push('Laskubreakout-yritys näkyy, mutta volyymi ei vahvista sitä.')}
+  let suggestion='Pidä', css='hold'; const strength=Math.max(buyScore,sellScore);
+  if(buyScore>=sellScore+2&&buyScore>=3){suggestion='Osta';css='buy'}
+  else if(sellScore>=buyScore+2&&sellScore>=3){suggestion='Myy';css='sell'}
+  else if(buyScore>=2||sellScore>=2){suggestion='Seuraa';css='watch'}
+  let confidence='Heikko'; if(strength>=5) confidence='Vahva'; else if(strength>=3) confidence='Kohtalainen';
+  let explanation='Markkina ei anna nyt kovin selvää setupia.';
+  if(suggestion==='Osta') explanation=trendState.upTrend?'Ostoehdokas: trendi tukee nousua ja kynttiläkuviot tai tasot vahvistavat ideaa.':'Ostoehdokas: mahdollinen pomppu tukitasolta, mutta seuraa vahvistusta tarkasti.';
+  if(suggestion==='Myy') explanation=trendState.downTrend?'Myyntiehdokas: trendi tukee laskua ja kynttiläkuviot tai tasot vahvistavat ideaa.':'Myyntiehdokas: mahdollinen hylkäys vastustasolta, mutta seuraa jatkoa.';
+  if(suggestion==='Seuraa') explanation='Jotain kiinnostavaa näkyy, mutta vahvistus puuttuu vielä.';
+  const tradePlan=calcTradePlan(candles,suggestion);
+  const sniperReasons=[];
+  const hour=(new Date()).getHours();
+  const activeHours=(hour>=14&&hour<=23);
+  const rrGood=tradePlan.rr!==null&&tradePlan.rr>=1.5, rrGreat=tradePlan.rr!==null&&tradePlan.rr>=2.0;
+  const actionOk=['Osta','Myy'].includes(suggestion);
+  const trendOk=(suggestion==='Osta'&&trendState.upTrend)||(suggestion==='Myy'&&trendState.downTrend);
+  const rangeKill=trendState.rangeMarket&&!goodVol;
+  if(actionOk) sniperReasons.push('Perussignaali sallii treidin.'); else sniperReasons.push('Perussignaali ei vielä salli treidiä.');
+  if(trendOk) sniperReasons.push('Trendi tukee treidiä.'); else sniperReasons.push('Trendi ei tue treidiä tarpeeksi.');
+  if(goodVol) sniperReasons.push('Volyymi on riittävä.'); else sniperReasons.push('Volyymi on vaisu.');
+  if(rrGood) sniperReasons.push('Risk/Reward on riittävä.'); else sniperReasons.push('Risk/Reward jää liian heikoksi.');
+  if(activeHours) sniperReasons.push('Aikaikkuna on aktiivisempi.'); else sniperReasons.push('Aikaikkuna on usein hitaampi.');
+  if(rangeKill) sniperReasons.push('Range killer: sivuttaisliike + heikko volyymi = skip.');
+  let sniperLabel='SKIP', sniperCss='skiptrade';
+  if(!rangeKill&&actionOk&&confidence==='Vahva'&&trendOk&&goodVol&&rrGreat){sniperLabel='A+ TRADE'; sniperCss='aplust';}
+  else if(!rangeKill&&actionOk&&confidence!=='Heikko'&&rrGood&&(trendOk||goodVol)){sniperLabel='OK TRADE'; sniperCss='oktrade';}
+  const total=Math.max(1,buyScore+sellScore);
+  const buyPercent=Math.max(5, Math.min(95, Math.round((buyScore/total)*100)));
+  return {suggestion,css,confidence,reasons,explanation,levels,tradePlan,sniper:{label:sniperLabel,css:sniperCss,reasons:sniperReasons},buyPercent,buyScore,sellScore};
+}
+function runBacktest(candles){
+  const rows=[];
+  for(let i=30;i<candles.length-3;i++){
+    const a=analyzeCandles(candles.slice(0,i+1));
+    if(!['Osta','Myy'].includes(a.suggestion)||a.confidence==='Heikko') continue;
+    const entry=candles[i].close, future=candles[i+3].close, pct=((future-entry)/entry)*100;
+    const ok=(a.suggestion==='Osta'&&pct>0)||(a.suggestion==='Myy'&&pct<0);
+    rows.push({time:candles[i].time,signal:a.sniper.label,ok,pct:a.suggestion==='Myy'?-pct:pct});
+  }
+  const wins=rows.filter(r=>r.ok).length, avg=rows.length?rows.reduce((a,r)=>a+r.pct,0)/rows.length:0, accuracy=rows.length?(wins/rows.length)*100:0;
+  return {rows:rows.slice(-8).reverse(),count:rows.length,wins,avg,accuracy};
+}
+function resizeCanvas(){
+  const wrap=document.getElementById('chartWrap'),canvas=document.getElementById('chartCanvas'),dpr=window.devicePixelRatio||1;
+  canvas.width=Math.floor(wrap.clientWidth*dpr); canvas.height=Math.floor(wrap.clientHeight*dpr);
+  canvas.style.width=wrap.clientWidth+'px'; canvas.style.height=wrap.clientHeight+'px';
+  const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(currentCandles.length){ drawCandles(currentCandles,currentOverlay); drawTimelineOverlay(currentCandles);
+  drawShortForecastOverlay(currentCandles); }
+}
+function drawLevel(ctx,pad,w,y,color,label){
+  ctx.setLineDash([5,5]); ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(w-pad.right,y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=color; ctx.fillText(label,w-pad.right-64,y-5);
+}
+function drawCandles(candles,overlay){
+  currentCandles=candles; currentOverlay=overlay;
+  const canvas=document.getElementById('chartCanvas'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#12161d'; ctx.fillRect(0,0,w,h);
+  const pad={left:50,right:12,top:14,bottom:24}, plotW=w-pad.left-pad.right, plotH=h-pad.top-pad.bottom;
+  const visible=candles.slice(-42), baseMax=Math.max(...visible.map(c=>c.high)), baseMin=Math.min(...visible.map(c=>c.low));
+  let allLevels=[baseMax,baseMin];
+  if(overlay&&overlay.levels) allLevels.push(overlay.levels.support,overlay.levels.resistance);
+  if(overlay&&overlay.tradePlan){const t=overlay.tradePlan; [t.entryLow,t.entryHigh,t.stop,t.tp].forEach(v=>{if(v!==null&&v!==undefined) allLevels.push(v);});}
+  const extMax=Math.max(...allLevels), extMin=Math.min(...allLevels), extRange=Math.max(extMax-extMin,1e-9), yP=(p)=>pad.top+(extMax-p)/extRange*plotH;
+  ctx.strokeStyle='#242b38'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.top+(plotH/4)*i; ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(w-pad.right,y); ctx.stroke();
+    const price=extMax-(extRange/4)*i; ctx.fillStyle='#aab3c2'; ctx.font='11px Arial'; ctx.fillText(fmtNum(price,2),4,y+4);
+  }
+  const slotW=plotW/visible.length, candleW=Math.max(3,slotW-2);
+  visible.forEach((c,i)=>{
+    const x=pad.left+i*slotW+1, yHigh=yP(c.high), yLow=yP(c.low), yOpen=yP(c.open), yClose=yP(c.close), up=c.close>=c.open, color=up?'#22c55e':'#ef4444';
+    ctx.strokeStyle=color; ctx.beginPath(); ctx.moveTo(x+candleW/2,yHigh); ctx.lineTo(x+candleW/2,yLow); ctx.stroke();
+    const bodyTop=Math.min(yOpen,yClose), bodyH=Math.max(2,Math.abs(yClose-yOpen)); ctx.fillStyle=color; ctx.fillRect(x,bodyTop,candleW,bodyH);
+  });
+  if(overlay&&overlay.levels){drawLevel(ctx,pad,w,yP(overlay.levels.support),'#4ea1ff','S'); drawLevel(ctx,pad,w,yP(overlay.levels.resistance),'#9b7bff','R');}
+  if(overlay&&overlay.tradePlan){
+    const t=overlay.tradePlan;
+    if(t.entryLow!==null&&t.entryHigh!==null){const y1=yP(t.entryHigh), y2=yP(t.entryLow); ctx.fillStyle='rgba(255,209,102,0.18)'; ctx.fillRect(pad.left,y1,w-pad.left-pad.right,Math.max(3,y2-y1));}
+    if(t.stop!==null) drawLevel(ctx,pad,w,yP(t.stop),'#ff8a8a','SL');
+    if(t.tp!==null) drawLevel(ctx,pad,w,yP(t.tp),'#7ef0a5','TP');
+  }
+}
+
+
+function calcShortForecast(candles){
+  const recent = candles.slice(-14);
+  if(!recent || recent.length < 6){
+    return {direction:'sivulle', strength:'heikko', points:[]};
+  }
+
+  const closes = recent.map(c => c.close);
+  const last = closes[closes.length - 1];
+
+  let totalMove = 0;
+  for(let i=1;i<closes.length;i++){
+    totalMove += closes[i] - closes[i-1];
+  }
+
+  const avgStep = totalMove / Math.max(closes.length - 1, 1);
+
+  let avgAbs = 0;
+  for(let i=1;i<closes.length;i++){
+    avgAbs += Math.abs(closes[i] - closes[i-1]);
+  }
+  avgAbs = avgAbs / Math.max(closes.length - 1, 1);
+
+  let direction = 'sivulle';
+  if(avgStep > avgAbs * 0.18) direction = 'ylös';
+  if(avgStep < -avgAbs * 0.18) direction = 'alas';
+
+  let strength = 'heikko';
+  const power = Math.abs(avgStep) / Math.max(avgAbs, 0.0000001);
+  if(power > 0.45) strength = 'vahva';
+  else if(power > 0.25) strength = 'kohtalainen';
+
+  const points = [];
+  const step = direction === 'sivulle' ? avgStep * 0.25 : avgStep;
+  for(let i=1;i<=6;i++){
+    const damp = 1 - (i-1)*0.08;
+    points.push(last + step * i * damp);
+  }
+
+  return {direction, strength, points};
+}
+
+
+
+function drawShortForecastOverlay(candles){
+  const canvas = document.getElementById('chartCanvas');
+  if(!canvas || !candles || !candles.length) return;
+
+  const forecast = calcShortForecast(candles);
+  const note = document.getElementById('forecastShortNote');
+  if(note) note.textContent = 'Lyhyt ennuste: ' + forecast.direction + ' (' + forecast.strength + ')';
+
+  if(!forecast.points || !forecast.points.length) return;
+
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth || 320;
+  const h = canvas.clientHeight || 260;
+
+  // Näytetään hieman vähemmän vanhoja kynttilöitä, jotta oikealle jää ennusteelle tilaa.
+  const visible = candles.slice(-34);
+  if(!visible.length) return;
+
+  const padLeft = 50;
+  const padRight = 12;
+  const padTop = 14;
+  const padBottom = 24;
+  const plotW = w - padLeft - padRight;
+  const plotH = h - padTop - padBottom;
+
+  const forecastSlots = 6;
+  const slotW = plotW / (visible.length + forecastSlots);
+
+  const allPrices = [];
+  visible.forEach(c => {
+    allPrices.push(c.high);
+    allPrices.push(c.low);
+  });
+  forecast.points.forEach(p => allPrices.push(p));
+
+  const maxP = Math.max(...allPrices);
+  const minP = Math.min(...allPrices);
+  const range = Math.max(maxP - minP, 0.0000001);
+  const yP = p => padTop + (maxP - p) / range * plotH;
+
+  const lastIndex = visible.length - 1;
+  const last = visible[lastIndex];
+
+  // Viimeinen kynttilä on nyt ennen oikeaa reunaa, jotta ennuste näkyy 5–6 kynttilän mittaisena.
+  const startX = padLeft + lastIndex * slotW + slotW / 2;
+  const startY = yP(last.close);
+
+  const color = forecast.direction === 'ylös' ? '#7ef0a5' : forecast.direction === 'alas' ? '#ff8a8a' : '#ffd166';
+
+  ctx.save();
+
+  // Tulevan alueen erotin
+  const fx = startX + slotW * 0.8;
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3,4]);
+  ctx.beginPath();
+  ctx.moveTo(fx, padTop);
+  ctx.lineTo(fx, h - 28);
+  ctx.stroke();
+
+  // Ennusteviiva usealle tulevalle kynttilälle
+  ctx.setLineDash([6,5]);
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+
+  forecast.points.slice(0, forecastSlots).forEach((p, idx) => {
+    const x = startX + slotW * (idx + 1);
+    ctx.lineTo(Math.min(w - padRight, x), yP(p));
+  });
+
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.fillStyle = color;
+  ctx.font = '11px Arial';
+  ctx.fillText('ennuste', Math.min(w - 62, startX + 8), Math.max(18, startY - 8));
+
+  ctx.fillStyle = '#ffd166';
+  ctx.font = '10px Arial';
+  ctx.fillText('+ aika', Math.min(w - 44, fx + 4), h - 8);
+
+  ctx.restore();
+}
+
+
+function drawTimelineOverlay(candles){
+  const canvas = document.getElementById('chartCanvas');
+  if(!canvas || !candles || !candles.length) return;
+
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth || 320;
+  const h = canvas.clientHeight || 260;
+  const visible = candles.slice(-42);
+  if(!visible.length) return;
+
+  const padLeft = 50;
+  const padRight = 12;
+  const y = h - 14;
+  const plotW = w - padLeft - padRight;
+  const slotW = plotW / Math.max(visible.length, 1);
+
+  ctx.save();
+  ctx.strokeStyle = '#2a3140';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padLeft, y - 10);
+  ctx.lineTo(w - padRight, y - 10);
+  ctx.stroke();
+
+  ctx.fillStyle = '#aab3c2';
+  ctx.font = '10px Arial';
+
+  const indexes = [0, Math.floor(visible.length / 2), visible.length - 1];
+  indexes.forEach(i => {
+    const c = visible[i];
+    if(!c || !c.time) return;
+    const x = padLeft + i * slotW;
+    const d = new Date(c.time * 1000);
+    const label = d.toLocaleTimeString('fi-FI', {hour:'2-digit', minute:'2-digit'});
+    ctx.fillText(label, Math.min(w - 44, Math.max(4, x - 12)), y);
+  });
+
+  ctx.restore();
+}
+
+function renderTradePlan(plan){
+  document.getElementById('entryVal').textContent = plan.entryLow!==null ? `${fmtNum(plan.entryLow,2)}–${fmtNum(plan.entryHigh,2)} €` : '-';
+  document.getElementById('slVal').textContent = plan.stop!==null ? money(plan.stop,2) : '-';
+  document.getElementById('tpVal').textContent = plan.tp!==null ? money(plan.tp,2) : '-';
+  document.getElementById('rrVal').textContent = plan.rr!==null ? fmtNum(plan.rr,2) : '-';
+  document.getElementById('tradeNote').textContent = plan.note;
+}
+function renderMain(symbol,interval,candles,analysis){
+  const cur=candles[candles.length-1], prev=candles[candles.length-2], changePct=((cur.close-prev.close)/prev.close)*100;
+  document.getElementById('chartTitle').textContent=`${ASSET_MAP[symbol].label}/EUR · ${INTERVALS[interval]}`;
+  document.getElementById('lastPrice').textContent=money(cur.close,2);
+  document.getElementById('lastChange').textContent=`${changePct>=0?'+':''}${fmtNum(changePct,2)} %`;
+  document.getElementById('updatedAt').textContent=new Date().toLocaleString('fi-FI');
+  const s=document.getElementById('suggestionBox'); s.textContent=analysis.suggestion; s.className='pill '+analysis.css;
+  document.getElementById('confidenceBox').textContent=analysis.confidence;
+  const sn=document.getElementById('sniperBox'); sn.textContent=analysis.sniper.label; sn.className='pill '+analysis.sniper.css;
+  document.getElementById('explanation').textContent=analysis.explanation;
+  const list=document.getElementById('reasons'); list.innerHTML=''; analysis.reasons.forEach(r=>{const li=document.createElement('li'); li.textContent=r; list.appendChild(li);});
+  const sl=document.getElementById('sniperReasons'); sl.innerHTML=''; analysis.sniper.reasons.forEach(r=>{const li=document.createElement('li'); li.textContent=r; sl.appendChild(li);});
+  renderTradePlan(analysis.tradePlan);
+  drawCandles(candles,{levels:analysis.levels,tradePlan:analysis.tradePlan});
+  drawTimelineOverlay(candles);
+  drawShortForecastOverlay(candles);
+  const bt=runBacktest(candles);
+  document.getElementById('btCount').textContent=bt.count;
+  document.getElementById('btAccuracy').textContent=fmtNum(bt.accuracy,1)+' %';
+  document.getElementById('btWins').textContent=bt.wins;
+  document.getElementById('btAvg').textContent=(bt.avg>=0?'+':'')+fmtNum(bt.avg,2)+' %';
+  const rows=document.getElementById('backtestRows'); rows.innerHTML='';
+  bt.rows.forEach(r=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(r.time*1000).toLocaleDateString('fi-FI')}</td><td>${r.signal}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'OK':'X'}</td>`; rows.appendChild(tr);});
+  document.querySelectorAll('.asset-row').forEach(el => el.classList.toggle('active', el.dataset.asset === symbol));
+}
+function sortAssets(items){
+  if(currentMarketTab==='gainers') return [...items].sort((a,b)=>b.changePct-a.changePct);
+  if(currentMarketTab==='losers') return [...items].sort((a,b)=>a.changePct-b.changePct);
+  return [...items].sort((a,b)=>b.last.volume-a.last.volume);
+}
+function renderAssetList(items){
+  const list=document.getElementById('assetList'); if(!list) return; list.innerHTML='';
+  sortAssets(items).forEach(item=>{
+    const row=document.createElement('div');
+    row.className='asset-row' + (item.symbol===selectedAsset ? ' active' : '');
+    row.dataset.asset=item.symbol;
+    row.innerHTML = `
+      <div class="asset-logo">
+        <img src="${ASSET_MAP[item.symbol].logo}" alt="${ASSET_MAP[item.symbol].label} logo" onerror="this.style.display='none';this.parentNode.innerHTML='<div class=asset-logo-fallback>${ASSET_MAP[item.symbol].label}</div>'">
+      </div>
+      <div class="asset-mid">
+        <div class="asset-name">${ASSET_MAP[item.symbol].label}</div>
+        <div class="bias">${item.analysis.buyPercent}% ostaa</div>
+        <div class="bias-bar"><div class="bias-fill" style="--buy:${item.analysis.buyPercent}%"></div></div>
+      </div>
+      <div class="asset-right">
+        <div class="asset-price">${money(item.last.close,2)}</div>
+        <div class="asset-change ${item.changePct>=0?'pos':'neg'}">${item.changePct>=0?'+':''}${fmtNum(item.changePct,2)}%</div>
+      </div>
+    `;
+    row.onclick=()=>{selectedAsset=item.symbol; renderMain(item.symbol,item.interval,item.candles,item.analysis);};
+    list.appendChild(row);
+  });
+}
+function renderSummary(results){
+  const grid=document.getElementById('summaryGrid'); grid.innerHTML='';
+  results.forEach(r=>{
+    const div=document.createElement('div'); div.className='summary-item';
+    div.innerHTML=`<div class="name">${ASSET_MAP[r.symbol].label} · ${r.tfLabel}</div><div class="signal">${r.analysis.sniper.label}</div><div class="small">${money(r.last.close,2)}</div>`;
+    div.onclick=()=>{selectedAsset=r.symbol; renderMain(r.symbol,r.interval,r.candles,r.analysis);};
+    grid.appendChild(div);
+  });
+}
+async function notifyNow(title, body){
+  if(!settings.master) return;
+  if(!('Notification' in window)) return;
+  if(Notification.permission!=='granted') return;
+  new Notification(title,{body});
+}
+async function maybeNotify(symbol,tf,analysis,isNewCandle,candles){
+  if(!settings.master) return;
+  if(!('Notification' in window)) return;
+  if(Notification.permission!=='granted') return;
+
+  if(settings.signal && isNewCandle && ['Osta','Myy'].includes(analysis.suggestion)){
+    const key1=`${symbol}-${tf}-${analysis.suggestion}-close`;
+    if(key1!==lastAlertKey){
+      lastAlertKey=key1; localStorage.setItem('lastAlertKey',key1);
+      await notifyNow(`${symbol} ${tf}: ${analysis.suggestion}`, `Kynttilä sulkeutui ja perussignaali on ${analysis.suggestion}.`);
+    }
+  }
+  if(settings.sniper && isNewCandle && ['A+ TRADE','OK TRADE'].includes(analysis.sniper.label)){
+    const key2=`${symbol}-${tf}-${analysis.sniper.label}-close`;
+    if(key2!==lastAlertKey){
+      lastAlertKey=key2; localStorage.setItem('lastAlertKey',key2);
+      await notifyNow(`${symbol} ${tf}: ${analysis.sniper.label}`, analysis.reasons.slice(0,2).join(' '));
+    }
+  }
+  const t=analysis.tradePlan, cur=candles[candles.length-1];
+  if(settings.entry && t.entryLow!==null && t.entryHigh!==null){
+    const hitEntry = cur.low <= t.entryHigh && cur.high >= t.entryLow;
+    if(hitEntry){
+      const key3=`${symbol}-${tf}-entry-${candles[candles.length-1].time}`;
+      if(key3!==lastEntryAlertKey){
+        lastEntryAlertKey=key3; localStorage.setItem('lastEntryAlertKey',key3);
+        await notifyNow(`${symbol} ${tf}: Entry-alue osui`, `Hinta koski entry-aluetta ${money(t.entryLow,2)} – ${money(t.entryHigh,2)}.`);
+      }
+    }
+  }
+}
+
+function getDailySummary(candles){
+  if(!candles || candles.length < 30) return null;
+  const byDate = {};
+  candles.forEach(c=>{
+    const d = new Date(c.time * 1000);
+    const key = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Helsinki', year:'numeric', month:'2-digit', day:'2-digit'}).format(d);
+    if(!byDate[key]) byDate[key] = [];
+    byDate[key].push(c);
+  });
+  const keys = Object.keys(byDate).sort();
+  if(keys.length < 2) return null;
+  const todayKey = keys[keys.length-1];
+  const yesterdayKey = keys[keys.length-2];
+  const y = byDate[yesterdayKey];
+  const t = byDate[todayKey];
+  const yOpen = y[0].open;
+  const yClose = y[y.length-1].close;
+  const yHigh = Math.max(...y.map(c=>c.high));
+  const yLow = Math.min(...y.map(c=>c.low));
+  const yPct = ((yClose - yOpen) / yOpen) * 100;
+  const recent = candles.slice(-24);
+  const support = Math.min(...recent.map(c=>c.low));
+  const resistance = Math.max(...recent.map(c=>c.high));
+  const todayOpen = t[0].open;
+  const last = candles[candles.length-1].close;
+  const todayPct = ((last - todayOpen) / todayOpen) * 100;
+  return {yesterdayKey, todayKey, yOpen, yClose, yHigh, yLow, yPct, support, resistance, todayOpen, last, todayPct};
+}
+
+function renderMorningAnalysis(results){
+  const selected = results.find(r=>r.symbol===selectedAsset) || results[0];
+  if(!selected) return;
+  const s = getDailySummary(selected.candles);
+  const yEl = document.getElementById('morningYesterday');
+  const fEl = document.getElementById('morningForecast');
+  const supEl = document.getElementById('morningSupport');
+  const resEl = document.getElementById('morningResistance');
+  const textEl = document.getElementById('morningText');
+  if(!yEl || !fEl || !supEl || !resEl || !textEl) return;
+  if(!s){
+    textEl.textContent = 'Aamuanalyysi tarvitsee lisää dataa.';
+    return;
+  }
+
+  const analysis = selected.analysis;
+  const yWord = s.yPct >= 1 ? 'vahva nousupäivä' : s.yPct <= -1 ? 'laskupäivä' : 'sivuttaispäivä';
+  const rangePct = ((s.yHigh - s.yLow) / s.yOpen) * 100;
+
+  let forecast = 'sivulle';
+  if(analysis.suggestion === 'Osta' || analysis.sniper.label === 'A+ TRADE') forecast = 'ylös';
+  else if(analysis.suggestion === 'Myy') forecast = 'alas';
+
+  let confidence = analysis.confidence || 'Heikko';
+  yEl.textContent = `${s.yPct>=0?'+':''}${fmtNum(s.yPct,2)} %`;
+  yEl.className = 'v ' + (s.yPct >= 0 ? 'ok' : 'bad');
+  fEl.textContent = `${forecast}`;
+  supEl.textContent = money(s.support,2);
+  resEl.textContent = money(s.resistance,2);
+
+  const coin = ASSET_MAP[selected.symbol].label;
+  let plan = '';
+  if(forecast === 'ylös'){
+    plan = `Päivän perusidea: odota hyvää entryä tuen tai retestin läheltä. Älä osta suoraan vastukseen.`;
+  }else if(forecast === 'alas'){
+    plan = `Päivän perusidea: ole varovainen ostoissa. Seuraa, pitääkö support vai tuleeko laskubreakout.`;
+  }else{
+    plan = `Päivän perusidea: markkina on epäselvä. Paras treidi voi olla odottaa vahvistusta.`;
+  }
+
+  textEl.innerHTML = `
+    <b>${coin} aamuanalyysi:</b> eilinen oli ${yWord} (${s.yPct>=0?'+':''}${fmtNum(s.yPct,2)} %).
+    Päivän vaihteluväli oli noin ${fmtNum(rangePct,2)} %.
+    Tänään hinta on avauksesta ${s.todayPct>=0?'plussalla':'miinuksella'} (${s.todayPct>=0?'+':''}${fmtNum(s.todayPct,2)} %).
+    Ennuste on <b>${forecast}</b> ja luottamus <b>${confidence}</b>. ${plan}
+  `;
+}
+
+async function loadAll(){
+  try{
+    setStatus('Haetaan dataa...');
+    const interval=document.getElementById('tfSelect').value;
+    const results=[];
+    for(const asset of ASSETS){
+      const candles=await fetchCandles(asset.id,interval), analysis=analyzeCandles(candles);
+      const comboKey=asset.id+'-'+interval, latestTime=candles[candles.length-1].time;
+      let isNewCandle=false;
+      if(!(comboKey in lastCandleTimes)) lastCandleTimes[comboKey]=latestTime;
+      else if(latestTime!==lastCandleTimes[comboKey]){isNewCandle=true; lastCandleTimes[comboKey]=latestTime;}
+      await maybeNotify(asset.label,INTERVALS[interval],analysis,isNewCandle,candles);
+      const prevClose=candles[candles.length-2].close;
+      const changePct=((candles[candles.length-1].close-prevClose)/prevClose)*100;
+      results.push({symbol:asset.id, interval, candles, analysis, last:candles[candles.length-1], prevClose, tfLabel:INTERVALS[interval], changePct});
+    }
+    renderMorningAnalysis(results);
+    renderAssetList(results);
+    renderSummary(results);
+    renderHoldings();
+    renderPortfolioStats();
+    const current=results.find(r=>r.symbol===selectedAsset)||results[0];
+    renderMain(current.symbol,current.interval,current.candles,current.analysis);
+    setStatus('Valmis');
+  }catch(e){console.error(e); setStatus('Virhe datan haussa'); alert('Datan haku epäonnistui. Tarkista nettiyhteys ja päivitä sivu.')}
+}
+
+
+function closeAllModals(){
+  const d=document.getElementById('dashboardModal');
+  const p=document.getElementById('portfolioModal');
+  const l=document.getElementById('learnModal');
+  const mp=document.getElementById('menuPanel');
+  if(d) d.classList.remove('show');
+  if(p) p.classList.remove('show');
+  if(l) l.classList.remove('show');
+  if(mp) mp.classList.remove('show');
+}
+function openModal(id){
+  closeAllModals();
+  const el=document.getElementById(id);
+  if(el) el.classList.add('show');
+}
+const menuBtn=document.getElementById('menuBtn');
+const menuPanel=document.getElementById('menuPanel');
+if(menuBtn) menuBtn.addEventListener('click',()=>{ menuPanel.classList.toggle('show'); });
+const menuDashboard=document.getElementById('menuDashboard');
+if(menuDashboard) menuDashboard.addEventListener('click',()=>openModal('dashboardModal'));
+const menuPortfolio=document.getElementById('menuPortfolio');
+if(menuPortfolio) menuPortfolio.addEventListener('click',()=>openModal('portfolioModal'));
+const menuLearn=document.getElementById('menuLearn');
+if(menuLearn) menuLearn.addEventListener('click',()=>openModal('learnModal'));
+const menuSettings=document.getElementById('menuSettings');
+if(menuSettings) menuSettings.addEventListener('click',()=>{ closeAllModals(); openSettings(); });
+const closeLearnModal=document.getElementById('closeLearnModal');
+if(closeLearnModal) closeLearnModal.addEventListener('click',closeAllModals);
+const closeDashboardModal=document.getElementById('closeDashboardModal');
+if(closeDashboardModal) closeDashboardModal.addEventListener('click',closeAllModals);
+const closePortfolioModal=document.getElementById('closePortfolioModal');
+if(closePortfolioModal) closePortfolioModal.addEventListener('click',closeAllModals);
+
+// Settings UI
+const settingsBtn = document.getElementById('settingsBtn');
+const overlay = document.getElementById('overlay');
+const sheet = document.getElementById('settingsSheet');
+function openSettings(){ sheet.classList.add('show'); overlay.classList.add('show'); }
+function closeSettings(){ sheet.classList.remove('show'); overlay.classList.remove('show'); }
+if(settingsBtn) settingsBtn.addEventListener('click', openSettings);
+overlay.addEventListener('click', ()=>{ closeSettings(); closeAllModals(); });
+
+document.getElementById('masterNotify').addEventListener('change', async (e)=>{
+  const ok = await ensureNotificationPermission(e.target.checked);
+  if(!ok){ e.target.checked = false; settings.master = false; saveSettings(); return; }
+  settings.master = e.target.checked; saveSettings();
+});
+document.getElementById('signalNotify').addEventListener('change', e=>{ settings.signal = e.target.checked; saveSettings(); });
+document.getElementById('sniperNotify').addEventListener('change', e=>{ settings.sniper = e.target.checked; saveSettings(); });
+document.getElementById('entryNotify').addEventListener('change', e=>{ settings.entry = e.target.checked; saveSettings(); });
+const timeToggle = document.getElementById('timeNotify');
+if(timeToggle) timeToggle.addEventListener('change', e=>{ settings.time = e.target.checked; saveSettings(); });
+
+document.getElementById('refreshBtn').addEventListener('click',loadAll);
+document.getElementById('tfSelect').addEventListener('change',loadAll);
+document.getElementById('homeBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+window.addEventListener('resize',resizeCanvas);
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('analysisTab').classList.add('hidden');
+    document.getElementById('reasonsTab').classList.add('hidden');
+    document.getElementById('backtestTab').classList.add('hidden');
+    if(btn.dataset.tab==='analysis') document.getElementById('analysisTab').classList.remove('hidden');
+    if(btn.dataset.tab==='reasons') document.getElementById('reasonsTab').classList.remove('hidden');
+    if(btn.dataset.tab==='backtest') document.getElementById('backtestTab').classList.remove('hidden');
+  });
+});
+document.querySelectorAll('.market-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.market-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMarketTab=btn.dataset.marketTab;
+    loadAll();
+  });
+});
+
+syncSettingsUI();
+resizeCanvas();
+loadAll();
+setInterval(loadAll,30000);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Service worker registration failed', err));
+  });
+}
+
+</script>
+</body>
+</html>
